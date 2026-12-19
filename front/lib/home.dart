@@ -4,6 +4,7 @@ import 'widgets/search_card.dart';
 import 'widgets/map_widget.dart';
 import 'widgets/city_selector.dart';
 import 'theme/app_colors.dart';
+import 'services/api_service.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -17,63 +18,106 @@ class _HomePageState extends State<HomePage> {
 
   String? origin;
   String? destination;
+  final ApiService apiService = ApiService();
+  List<Map<String, dynamic>> buses = [];
+  List<String> locations = [];
+  bool isLoading = true;
+  String? apiError;
 
-  // DEMO BUS DATA
-  final List<Map<String, dynamic>> buses = [
-    {
-      'number': '22',
-      'name': 'Prithvi Chowk',
-      'status': 'Seats available',
-      'color': AppColors.available,
-      'eta': '4 min',
-      'stops': ['Lakeside', 'Damside', 'Prithvi Chowk'],
-    },
-    {
-      'number': '14',
-      'name': 'Mahendrapul',
-      'status': 'Moderate',
-      'color': AppColors.moderate,
-      'eta': '7 min',
-      'stops': ['Bagar', 'Nadipur', 'Mahendrapul'],
-    },
-    {
-      'number': '49',
-      'name': 'Lakeside',
-      'status': 'Crowded',
-      'color': AppColors.crowded,
-      'eta': '11 min',
-      'stops': ['Birauta', 'Damside', 'Lakeside'],
-    },
-    {
-      'number': '08',
-      'name': 'Bagar',
-      'status': 'Seats available',
-      'color': AppColors.available,
-      'eta': '15 min',
-      'stops': ['Hemja', 'Lamachaur', 'Bagar'],
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    loadInitialData();
+  }
+
+  Future<void> loadInitialData() async {
+    setState(() {
+      isLoading = true;
+      apiError = null;
+    });
+
+    try {
+      final results = await Future.wait([
+        apiService.fetchBuses(),
+        apiService.fetchLocations(),
+      ]);
+
+      if (!mounted) return;
+      setState(() {
+        buses = results[0] as List<Map<String, dynamic>>;
+        locations = results[1] as List<String>;
+        isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        isLoading = false;
+        apiError = error.toString();
+      });
+    }
+  }
 
   // FIND ROUTES
-  void findRoutes(String from, String to) {
-    setState(() {
-      origin = from;
-      destination = to;
-      selectedIndex = 1;
-    });
+  Future<void> findRoutes(String from, String to) async {
+    try {
+      final matchingBuses = await apiService.fetchBuses(
+        origin: from,
+        destination: to,
+      );
+      if (!mounted) return;
+      setState(() {
+        buses = matchingBuses;
+        origin = from;
+        destination = to;
+        selectedIndex = 1;
+        apiError = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      showApiError(error);
+    }
   }
 
   // VIEW ALL BUSES
-  void viewAllBuses() {
+  Future<void> viewAllBuses() async {
+    try {
+      final allBuses = await apiService.fetchBuses();
+      if (!mounted) return;
+      setState(() {
+        buses = allBuses;
+        origin = null;
+        destination = null;
+        selectedIndex = 1;
+        apiError = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      showApiError(error);
+    }
+  }
+
+  void showApiError(Object error) {
     setState(() {
-      origin = null;
-      destination = null;
-      selectedIndex = 1;
+      apiError = error.toString();
     });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Could not reach SahaYatri backend: $error')),
+    );
   }
 
   // INDIVIDUAL BUS CARD
   Widget busCard(Map<String, dynamic> bus) {
+    final statusColor = switch (bus['status_code'] as String?) {
+      'moderate' => AppColors.moderate,
+      'crowded' => AppColors.crowded,
+      _ => AppColors.available,
+    };
+    final passengerTrip = bus['passenger_trip'] is Map
+        ? Map<String, dynamic>.from(bus['passenger_trip'] as Map)
+        : <String, dynamic>{};
+    final fare = passengerTrip['fare_rupees'] ?? 250;
+    final estimatedMinutes = passengerTrip['estimated_minutes'] ?? 18;
+
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: 14,
@@ -95,7 +139,7 @@ class _HomePageState extends State<HomePage> {
             ),
 
             child: Text(
-              bus['number'],
+              bus['number'] as String? ?? '-',
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
@@ -112,7 +156,7 @@ class _HomePageState extends State<HomePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  bus['name'],
+                  bus['name'] as String? ?? 'Unknown bus',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -127,18 +171,39 @@ class _HomePageState extends State<HomePage> {
                     Icon(
                       Icons.circle,
                       size: 9,
-                      color: bus['color'],
+                      color: statusColor,
                     ),
 
                     const SizedBox(width: 6),
 
                     Flexible(
                       child: Text(
-                        bus['status'],
+                        bus['status'] as String? ?? 'Unknown status',
                         style: const TextStyle(
                           fontSize: 13,
                           color: AppColors.secondaryText,
                         ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 7),
+                Row(
+                  children: [
+                    Text(
+                      'Fare Rs. $fare',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Estimated $estimatedMinutes min',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.secondaryText,
                       ),
                     ),
                   ],
@@ -149,7 +214,7 @@ class _HomePageState extends State<HomePage> {
 
           // Arrival time
           Text(
-            bus['eta'],
+            bus['eta'] as String? ?? '—',
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -214,6 +279,7 @@ class _HomePageState extends State<HomePage> {
           // SEARCH CARD AND FIND ROUTES
           SearchCard(
             onFindRoutes: findRoutes,
+            locations: locations,
           ),
 
           const SizedBox(height: 16),
@@ -310,13 +376,20 @@ class _HomePageState extends State<HomePage> {
 
           const SizedBox(height: 6),
 
-          // NEARBY BUS CARDS
-          busList(buses.take(3).toList()),
+          if (isLoading)
+            const Padding(
+              padding: EdgeInsets.all(28),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (apiError != null && buses.isEmpty)
+            _backendErrorCard()
+          else
+            busList(buses.take(3).toList()),
 
           const SizedBox(height: 8),
 
           const Text(
-            'Demo bus data',
+            'Live data from SahaYatri backend',
             style: TextStyle(
               fontSize: 11,
               color: AppColors.secondaryText,
@@ -329,18 +402,7 @@ class _HomePageState extends State<HomePage> {
 
   // ROUTES SCREEN
   Widget routesScreen() {
-    final filteredBuses = buses.where((bus) {
-      if (origin == null || destination == null) {
-        return true;
-      }
-
-      final stops = List<String>.from(bus['stops']);
-
-      final fromIndex = stops.indexOf(origin!);
-      final toIndex = stops.indexOf(destination!);
-
-      return fromIndex != -1 && toIndex > fromIndex;
-    }).toList();
+    final filteredBuses = buses;
 
     return ListView(
       padding: const EdgeInsets.all(20),
@@ -367,6 +429,8 @@ class _HomePageState extends State<HomePage> {
           ),
 
           const SizedBox(height: 16),
+          _passengerTripSummary(),
+          const SizedBox(height: 16),
         ],
 
         if (origin == 'Current location' ||
@@ -378,7 +442,7 @@ class _HomePageState extends State<HomePage> {
 
         else if (filteredBuses.isEmpty)
 
-          const Text('No matching demo routes found.')
+          const Text('No matching routes found.')
 
         else
 
@@ -393,12 +457,111 @@ class _HomePageState extends State<HomePage> {
           ),
 
         const Text(
-          'Demo routes and arrival times',
+          'Routes and arrival times from SahaYatri backend',
           style: TextStyle(
             color: AppColors.secondaryText,
           ),
         ),
       ],
+    );
+  }
+
+  Widget _backendErrorCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Backend unavailable',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 6),
+          const Text('Start Django with: python manage.py runserver'),
+          const SizedBox(height: 10),
+          TextButton(onPressed: loadInitialData, child: const Text('Retry')),
+        ],
+      ),
+    );
+  }
+
+  Widget _passengerTripSummary() {
+    final passengerTrip = buses.isNotEmpty && buses.first['passenger_trip'] is Map
+        ? Map<String, dynamic>.from(buses.first['passenger_trip'] as Map)
+        : <String, dynamic>{};
+    final fare = passengerTrip['fare_rupees'] ?? 250;
+    final distance = passengerTrip['distance_km'] ?? 5;
+    final speed = passengerTrip['speed_kmh'] ?? 16.5;
+    final estimatedMinutes = passengerTrip['estimated_minutes'] ?? 18;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.accent,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Passenger trip estimate',
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _tripMetric('Fare', 'Rs. $fare'),
+              _tripMetric('Distance', '$distance km'),
+              _tripMetric('Estimated time', '$estimatedMinutes min'),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Calculated at $speed km/hr average travel speed',
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.secondaryText,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tripMetric(String label, String value) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              color: AppColors.secondaryText,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: AppColors.primary,
+            ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -3,11 +3,13 @@ import 'package:geolocator/geolocator.dart';
 import '../theme/app_colors.dart';
 
 class SearchCard extends StatefulWidget {
-  final void Function(String, String) onFindRoutes;
+  final Future<void> Function(String, String) onFindRoutes;
+  final List<String> locations;
 
   const SearchCard({
     super.key,
     required this.onFindRoutes,
+    required this.locations,
   });
 
   @override
@@ -21,60 +23,6 @@ class _SearchCardState extends State<SearchCard> {
   Position? currentPosition;
 
   bool isLoading = false;
-
-  // POKHARA LOCATIONS
-  final List<String> locations = [
-    'Lakeside',
-    'Prithvi Chowk',
-    'Mahendrapul',
-    'Chipledhunga',
-    'Baglung Bus Park',
-    'New Road',
-    'Birauta',
-    'Srijana Chowk',
-    'Zero Kilometer',
-    'Hallan Chowk',
-    'Bagar',
-    'Amarsingh Chowk',
-    'Matepani',
-    'Nadipur',
-    'Hospital Chowk',
-    'Parsyang',
-    'Hemja',
-    'Lamachaur',
-    'Chhorepatan',
-    'Damside',
-    'Ratna Chowk',
-    'Sabhagriha Chowk',
-    'Talchowk',
-    'Shishuwa',
-    'Pokhara International Airport',
-    'Tourist Bus Park',
-    'Rambazar',
-    'Buddha Chowk',
-    'Malepatan',
-    'Fulbari',
-    'Kahun',
-    'Batulechaur',
-    'Gairapatan',
-    'Simalchaur',
-    'Masbar',
-    'Baidam',
-    'Pame',
-    'Khapaudi',
-    'Nagdhunga',
-    'Chauthe',
-    'Gagangauda',
-    'Bijayapur',
-    'Kahukhola',
-    'Archalbot',
-    'Bindhyabasini',
-    'Deep',
-    'Ranipauwa',
-    'Lekhnath',
-    'Begnas Tal',
-    'Sarangkot',
-  ];
 
   // SWAP LOCATIONS
   void swapLocations() {
@@ -152,7 +100,7 @@ class _SearchCardState extends State<SearchCard> {
 
       builder: (context) {
         return LocationPicker(
-          locations: locations,
+          locations: widget.locations,
           isFrom: isFrom,
           otherLocation: otherLocation,
         );
@@ -327,8 +275,8 @@ class _SearchCardState extends State<SearchCard> {
 
           child: FilledButton.icon(
             onPressed: canSearch
-                ? () {
-                    widget.onFindRoutes(
+                ? () async {
+                    await widget.onFindRoutes(
                       fromLocation!,
                       toLocation!,
                     );
