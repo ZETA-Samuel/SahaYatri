@@ -7,10 +7,10 @@ import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-import '../map/map_config.dart';
-import '../map/location_service.dart';
-import '../map/vehicle_location.dart';
-import '../map/vehicle_api_service.dart';
+import '../../map/map_config.dart';
+import '../../map/location_service.dart';
+import '../../map/vehicle_location.dart';
+import '../../map/vehicle_api_service.dart';
 
 class PassengerMap extends StatefulWidget {
   final double height;

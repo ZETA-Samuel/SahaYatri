@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppLogo extends StatefulWidget {
   final double logoSize;
@@ -20,7 +20,7 @@ class AppLogo extends StatefulWidget {
 
 class _AppLogoState extends State<AppLogo> {
   static const AssetImage logoImage =
-      AssetImage('assets/images/logo.png');
+      AssetImage('assets/images/app_logo.png');
 
   static Future<Color>? _cachedColor;
 
@@ -54,7 +54,7 @@ class _AppLogoState extends State<AppLogo> {
   @override
   Widget build(BuildContext context) {
     final logo = Image.asset(
-      'assets/images/logo.png',
+      'assets/images/app_logo.png',
 
       width: widget.logoSize,
       height: widget.logoSize,

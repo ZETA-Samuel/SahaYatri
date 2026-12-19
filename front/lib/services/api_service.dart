@@ -2,7 +2,65 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
+import '../data/demo_buses.dart';
+import '../models/bus_model.dart';
+import '../models/location_model.dart';
+import '../models/route_model.dart';
+
 class ApiService {
+  // Session-only state for the existing demo screens.
+  static final savedBuses = <BusModel>[];
+  static final history = <({BusModel bus, DateTime time})>[];
+  static final notifications = <String>[];
+  static final reports = <Map<String, String>>[];
+
+  static void toggleSaved(BusModel bus) {
+    if (!savedBuses.remove(bus)) savedBuses.add(bus);
+  }
+
+  static void confirmBoarding(BusModel bus) {
+    history.insert(0, (bus: bus, time: DateTime.now()));
+  }
+
+  static String submitReport({
+    required BusModel bus,
+    required String type,
+    required String description,
+  }) {
+    final ref = 'LOCAL-${DateTime.now().microsecondsSinceEpoch}';
+    reports.insert(0, {
+      'reference': ref, 'type': type, 'description': description,
+      'vehicle': bus.vehicleNumber,
+    });
+    notifications.insert(0, '$type saved for this session ($ref)');
+    return ref;
+  }
+
+  static RouteModel getRoute(int id) =>
+      DemoBuses.routes.firstWhere((route) => route.id == id);
+
+  static List<BusModel> getNearbyBuses() => [...DemoBuses.buses]
+    ..sort((a, b) => a.arrivalTime.compareTo(b.arrivalTime));
+
+  static List<BusModel> findBuses(LocationModel from, LocationModel to) =>
+      getNearbyBuses().where((bus) =>
+          getRoute(bus.routeId).connectsLocations(from.id, to.id)).toList();
+
+  static RouteModel getTrip(BusModel bus, LocationModel from, LocationModel to) {
+    final route = getRoute(bus.routeId);
+    if (!route.connectsLocations(from.id, to.id)) return route;
+    final start = route.stops.indexWhere((s) => s.id == from.id);
+    final end = route.stops.indexWhere((s) => s.id == to.id);
+    // Demo estimate assumes equal spacing between consecutive stops.
+    final fraction = (end - start) / (route.stops.length - 1);
+    return RouteModel(
+      id: route.id, routeName: route.routeName, origin: from, destination: to,
+      stops: route.stops.sublist(start, end + 1),
+      distanceKm: route.distanceKm * fraction,
+      estimatedTime: (route.estimatedTime * fraction).ceil(),
+    );
+  }
+
   static const String baseUrl = String.fromEnvironment(
     'API_URL',
     defaultValue: 'http://127.0.0.1:8000',
