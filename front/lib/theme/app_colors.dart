@@ -3,20 +3,29 @@
 import 'package:material_ui/material_ui.dart';
 
 class AppColors {
-  static const primary = Color(0xFF101C35);
-  static const background = Color(0xFFF6F3ED);
-  static const surface = Color(0xFFFFFFFF);
+  // Brand colors
+  static const primary = Color(0xFF021933);
+static const background = Color(0xFFEFEADC);
+static const accent = Color(0xFF4A5E80);
 
-  static const secondary = Color(0xFFD5E2F5);
-  static const accent = Color(0xFF456B9A);
+  // UI surfaces
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color secondary = Color(0xFFD5E2F5);
 
-  static const textSecondary = Color(0xFF737B89);
-  static const divider = Color(0xFFE3E5E9);
+  // Text colors
+  static const Color textSecondary = Color(0xFF737B89);
+  static const Color secondaryText = Color(0xFF737B89);
 
-  static const available = Color(0xFF289963);
-  static const moderate = Color(0xFFE5A82F);
-  static const crowded = Color(0xFFE25252);
+  // Borders
+  static const Color divider = Color(0xFFE3E5E9);
+  static const Color border = Color(0xFFE3E5E9);
 
-  static const lightGreen = Color(0xFFE3F4EB);
-  static const lightRed = Color(0xFFFFE8E8);
+  // Crowd indicators
+  static const Color available = Color(0xFF289963);
+  static const Color moderate = Color(0xFFE5A82F);
+  static const Color crowded = Color(0xFFE25252);
+
+  // Status backgrounds
+  static const Color lightGreen = Color(0xFFE3F4EB);
+  static const Color lightRed = Color(0xFFFFE8E8);
 }

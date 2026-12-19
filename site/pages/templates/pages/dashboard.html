@@ -1,0 +1,72 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/sahayatri_admin.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="sy-dashboard">
+  <section class="sy-hero">
+    <div>
+      <p class="sy-eyebrow">SAHAYATRI / OPERATIONS</p>
+      <h1>Good afternoon, {{ user.get_short_name|default:user.username }}.</h1>
+      <p>Keep passenger access tidy, review account activity, and manage the people moving through the city.</p>
+    </div>
+    <div class="sy-hero-mark" aria-hidden="true">✦</div>
+  </section>
+
+  <section class="sy-stat-grid" aria-label="Management shortcuts">
+    <a class="sy-stat-card sy-stat-primary" href="{% url 'admin:auth_user_changelist' %}">
+      <span class="sy-stat-label">Passenger directory</span>
+      <strong>Manage users</strong>
+      <span>Search, edit, activate or remove accounts <b>↗</b></span>
+    </a>
+    <a class="sy-stat-card" href="{% url 'admin:auth_user_add' %}">
+      <span class="sy-stat-label">Quick action</span>
+      <strong>Add a user</strong>
+      <span>Create a passenger, staff member, or admin <b>+</b></span>
+    </a>
+    <a class="sy-stat-card" href="{% url 'admin:auth_group_changelist' %}">
+      <span class="sy-stat-label">Permissions</span>
+      <strong>Manage groups</strong>
+      <span>Organize access by role <b>↗</b></span>
+    </a>
+  </section>
+
+  <section class="sy-section-heading">
+    <div>
+      <p class="sy-eyebrow">WORKSPACES</p>
+      <h2>Everything in one place</h2>
+    </div>
+    <span class="sy-live-pill"><i></i> Admin tools ready</span>
+  </section>
+
+  {% if app_list %}
+    <div class="sy-app-grid">
+      {% for app in app_list %}
+        <section class="sy-app-card">
+          <div class="sy-app-title">
+            <span class="sy-app-icon">{% if app.app_label == 'auth' %}◎{% else %}◈{% endif %}</span>
+            <div>
+              <h3>{{ app.name }}</h3>
+              <p>{{ app.models|length }} management area{{ app.models|length|pluralize }}</p>
+            </div>
+          </div>
+          <ul>
+            {% for model in app.models %}
+              <li>
+                {% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}<span>{{ model.name }}</span>{% endif %}
+                {% if model.add_url %}<a class="sy-add-link" href="{{ model.add_url }}">Add +</a>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>You do not have permission to view or edit anything.</p>
+  {% endif %}
+</div>
+{% endblock %}

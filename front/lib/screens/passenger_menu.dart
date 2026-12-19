@@ -9,7 +9,6 @@ import 'complaints/select_ride.dart';
 import 'lost_items/select_ride.dart';
 
 import 'ride_history.dart';
-import 'saved_routes.dart';
 import 'account_screen.dart';
 
 class PassengerMenu extends StatelessWidget {
@@ -188,27 +187,7 @@ class PassengerMenu extends StatelessWidget {
 
             const Divider(),
 
-            menuItem(
-              icon: Icons.bookmark_border,
-
-              title: 'Saved routes',
-
-              subtitle: 'Open your regular trips.',
-
-              onTap: () {
-                openPage(
-                  Scaffold(
-                    appBar: AppBar(
-                      title: const Text('Saved routes'),
-                    ),
-
-                    body: const SavedRoutes(),
-                  ),
-                );
-              },
-            ),
-
-            const Divider(),
+        
 
             menuItem(
               icon: Icons.person_outline,
