@@ -1,0 +1,1 @@
+Sahayatri is a smart public transport app designed to make daily commuting safer, fairer and more predictable. It integrates real-time bus tracking, crowd alerts, route planning, estimated arrival times, fare calculation with student discounts, and dedicated portals for complaints and lost belongings.
