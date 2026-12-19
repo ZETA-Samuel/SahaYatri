@@ -57,13 +57,3 @@ Open `http://127.0.0.1:8000/admin/` after creating a superuser. The custom
 SahaYatri admin panel supports adding, editing, searching, filtering,
 activating, deactivating, assigning staff access, and deleting users.
 
-## Passenger estimates
-
-Until live GPS and fare data are connected, the API uses these temporary
-values:
-
-- Fare: Rs. 250
-- Distance: 5 km
-- Average speed: 16.5 km/hr
-- Estimated travel time: 18 minutes
-
