@@ -14,6 +14,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
 
+      debugShowCheckedModeBanner: false,
+
       theme:ThemeData(
 
          useMaterial3: true,
@@ -60,6 +62,7 @@ class MyApp extends StatelessWidget {
 
          dividerColor: AppColors.border,
       ),
+     
      
       home: const HomePage(),
     );
