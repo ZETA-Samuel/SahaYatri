@@ -1,144 +1,201 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+
+import '../models/bus_model.dart';
+import '../models/route_model.dart';
 import '../theme/app_colors.dart';
 
 class MapWidget extends StatefulWidget {
-  const MapWidget({super.key});
+  final RouteModel route;
+  final BusModel? bus;
+  final double height;
+
+  const MapWidget({
+    super.key,
+    required this.route,
+    this.bus,
+    this.height = 260,
+  });
 
   @override
-  State<MapWidget> createState() => _MapWidgetState();
+  State<MapWidget> createState() =>
+      _MapWidgetState();
 }
 
 class _MapWidgetState extends State<MapWidget> {
-  final MapController mapController = MapController();
+  final MapController controller = MapController();
 
-  // Pokhara, Nepal
-  static const LatLng pokhara = LatLng(
-    28.2096,
-    83.9856,
-  );
+  List<LatLng> get points {
+    return widget.route.stops.map(
+      (stop) => stop.coordinates,
+    ).toList();
+  }
 
-  void recenterMap() {
-    mapController.move(pokhara, 13.0);
+  CameraFit get cameraFit {
+    return CameraFit.coordinates(
+      coordinates: [
+        ...points,
+        if (widget.bus != null)
+          widget.bus!.currentLocation.coordinates,
+      ],
+
+      padding: const EdgeInsets.all(45),
+      maxZoom: 16,
+    );
   }
 
   @override
   void dispose() {
-    mapController.dispose();
+    controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
+    return SizedBox(
+      height: widget.height,
 
-      child: Stack(
-        children: [
-          FlutterMap(
-            mapController: mapController,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
 
-            options: const MapOptions(
-              initialCenter: pokhara,
-              initialZoom: 13.0,
-              minZoom: 5,
-              maxZoom: 19,
-            ),
+        child: Stack(
+          children: [
+            FlutterMap(
+              mapController: controller,
 
-            children: [
-              // OpenStreetMap
-              TileLayer(
-                urlTemplate:
-                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.sahayatri.app',
+              options: MapOptions(
+                initialCameraFit: cameraFit,
               ),
 
-              // Pokhara reference marker
-              MarkerLayer(
-                markers: [
-                  Marker(
-                    point: pokhara,
-                    width: 40,
-                    height: 40,
+              children: [
+                TileLayer(
+                  urlTemplate:
+                      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
 
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.blue.withAlpha(50),
-                        shape: BoxShape.circle,
-                      ),
+                  userAgentPackageName:
+                      'com.example.sahayatri',
+                ),
 
-                      child: Center(
-                        child: Container(
-                          width: 18,
-                          height: 18,
+                PolylineLayer(
+                  polylines: [
+                    Polyline(
+                      points: points,
+                      color: AppColors.primary,
+                      strokeWidth: 4,
+                    ),
+                  ],
+                ),
 
-                          decoration: BoxDecoration(
-                            color: Colors.blue,
-                            shape: BoxShape.circle,
+                MarkerLayer(
+                  markers: [
+                    for (int i = 0;
+                        i < points.length;
+                        i++)
 
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 3,
+                      Marker(
+                        point: points[i],
+
+                        width: 30,
+                        height: 30,
+
+                        child: Center(
+                          child: Container(
+                            height: i == 0 ? 19 : 13,
+                            width: i == 0 ? 19 : 13,
+
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+
+                              color: i == 0
+                                  ? Colors.blue
+                                  : Colors.white,
+
+                              border: Border.all(
+                                color: AppColors.primary,
+                                width: 2,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
+
+                    if (widget.bus != null)
+                      Marker(
+                        point: widget.bus!
+                            .currentLocation
+                            .coordinates,
+
+                        width: 44,
+                        height: 30,
+
+                        child: Container(
+                          alignment: Alignment.center,
+
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+
+                            borderRadius:
+                                BorderRadius.circular(9),
+                          ),
+
+                          child: Text(
+                            widget.bus!.busNumber,
+
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+
+            Positioned(
+              right: 12,
+              bottom: 28,
+
+              child: Material(
+                color: Colors.white,
+
+                elevation: 3,
+
+                borderRadius: BorderRadius.circular(12),
+
+                child: IconButton(
+                  onPressed: () {
+                    controller.fitCamera(cameraFit);
+                  },
+
+                  icon: const Icon(
+                    Icons.gps_fixed_rounded,
                   ),
-                ],
-              ),
-            ],
-          ),
-
-          // Recenter button
-          Positioned(
-            bottom: 28,
-            right: 12,
-
-            child: Material(
-              color: AppColors.surface,
-              elevation: 3,
-              borderRadius: BorderRadius.circular(12),
-
-              child: IconButton(
-                tooltip: 'Recenter on Pokhara',
-                onPressed: recenterMap,
-
-                icon: const Icon(
-                  Icons.my_location,
-                  color: AppColors.primary,
-                  size: 25,
                 ),
               ),
             ),
-          ),
 
-          // Map attribution
-          const Positioned(
-            bottom: 0,
-            left: 0,
+            const Positioned(
+              left: 0,
+              bottom: 0,
 
-            child: ColoredBox(
-              color: Colors.white,
-
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 6,
-                  vertical: 3,
-                ),
+              child: ColoredBox(
+                color: Colors.white,
 
                 child: Text(
-                  '© OpenStreetMap contributors',
+                  ' © OpenStreetMap contributors '
+                  '· openstreetmap.org/copyright ',
+
                   style: TextStyle(
-                    fontSize: 10,
-                    color: AppColors.primary,
+                    fontSize: 9,
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

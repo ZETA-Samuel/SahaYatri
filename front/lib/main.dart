@@ -1,6 +1,10 @@
+//Although most of of the UI integrated is AI, UI was designed by humans and it
+//was really hard to train the model, debug and create every files correctly
+
 import 'package:material_ui/material_ui.dart';
-import'home.dart';
+
 import 'theme/app_colors.dart';
+import 'screens/login_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -9,63 +13,105 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-
       debugShowCheckedModeBanner: false,
 
-      theme:ThemeData(
+      title: 'Sahayatri',
 
-         useMaterial3: true,
+      theme: ThemeData(
+        useMaterial3: true,
 
-  scaffoldBackgroundColor: AppColors.background,
+        fontFamily: 'GoogleSans',
 
-  colorScheme: ColorScheme.fromSeed(
-    seedColor: AppColors.primary,
-    primary: AppColors.primary,
-    secondary: AppColors.accent,
-    surface: AppColors.surface,
-    onSurface: AppColors.primary,
-  ),
+        scaffoldBackgroundColor: AppColors.background,
 
-  appBarTheme: const AppBarTheme(
-    backgroundColor: AppColors.background,
-    foregroundColor: AppColors.primary,
-    elevation: 0,
-    surfaceTintColor: Colors.transparent,
-  ),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+        ).copyWith(
+          primary: AppColors.primary,
+          secondary: AppColors.secondary,
+          surface: AppColors.surface,
+          onSurface: AppColors.primary,
+        ),
 
-  navigationBarTheme: const NavigationBarThemeData(
-    backgroundColor: AppColors.surface,
-    indicatorColor: AppColors.accent,
-    elevation: 0,
-  ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.primary,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: false,
+        ),
 
-  
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
+        iconTheme: const IconThemeData(
+          color: AppColors.primary,
+          size: 24,
+        ),
 
-         dividerColor: AppColors.border,
+        dividerTheme: const DividerThemeData(
+          color: AppColors.divider,
+          thickness: 1,
+        ),
+
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: AppColors.surface,
+
+          contentPadding: const EdgeInsets.all(18),
+
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide.none,
+          ),
+        ),
+
+        navigationBarTheme: const NavigationBarThemeData(
+          backgroundColor: AppColors.surface,
+          indicatorColor: AppColors.secondary,
+          height: 72,
+          elevation: 0,
+        ),
+
+        textTheme: const TextTheme(
+          headlineLarge: TextStyle(
+            fontSize: 32,
+            fontWeight: FontWeight.w700,
+            color: AppColors.primary,
+            letterSpacing: -1.2,
+          ),
+
+          headlineSmall: TextStyle(
+            fontSize: 23,
+            fontWeight: FontWeight.w700,
+            color: AppColors.primary,
+          ),
+
+          titleLarge: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: AppColors.primary,
+          ),
+
+          titleMedium: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: AppColors.primary,
+          ),
+
+          bodyMedium: TextStyle(
+            fontSize: 14,
+            color: AppColors.primary,
+          ),
+
+          bodySmall: TextStyle(
+            fontSize: 12,
+            color: AppColors.textSecondary,
+          ),
+        ),
       ),
-     
-     
-      home: const HomePage(),
+
+      home: const LoginScreen(),
     );
   }
 }
-
