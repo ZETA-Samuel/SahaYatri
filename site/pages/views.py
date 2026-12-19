@@ -1,3 +1,6 @@
+import json
+from django import forms
+from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.http import JsonResponse
@@ -101,3 +104,56 @@ def signup(request):
 @login_required
 def home(request):
     return render(request, "home.html")
+
+class PassengerSignupForm(UserCreationForm):
+    email = forms.EmailField(required=True)
+
+    class Meta(UserCreationForm.Meta):
+        fields = (
+            "username",
+            "first_name",
+            "last_name",
+            "email",
+        )
+
+
+@csrf_exempt
+def api_signup(request):
+
+    def respond(data, status=200):
+        response = _api_response(data, status=status)
+        response["Access-Control-Allow-Methods"] = "POST, OPTIONS"
+        return response
+
+    if request.method == "OPTIONS":
+        return respond({})
+
+    if request.method != "POST":
+        return respond({"error": "POST required"}, 405)
+
+    if request.content_type != "application/json":
+        return respond({"error": "JSON required"}, 415)
+
+    try:
+        data = json.loads(request.body)
+    except (ValueError, UnicodeDecodeError):
+        return respond({"error": "Invalid JSON"}, 400)
+
+    if not isinstance(data, dict):
+        return respond({"error": "Invalid registration data"}, 400)
+
+    form = PassengerSignupForm(data)
+
+    if form.is_valid():
+        user = form.save()
+
+        return respond({
+            "message": "Account created successfully",
+            "user_id": user.id,
+            "username": user.username,
+            "email": user.email,
+        }, 201)
+
+    return respond({
+        "errors": form.errors.get_json_data()
+    }, 400)

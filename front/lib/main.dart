@@ -4,7 +4,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'theme/app_colors.dart';
-import 'screens/login_screen.dart';
 import 'screens/role_selection.dart';
 
 void main() {
