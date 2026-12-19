@@ -122,8 +122,11 @@ class DriverHome extends StatelessWidget {
                     const SizedBox(height: 15),
 
                     DriverMap(
-                      stops: route.stops,
-                    ),
+  key: ValueKey(route.id),
+  stops: route.stops,
+  routeId: route.id,
+  height: 340,
+),
 
                     const SizedBox(height: 15),
 
